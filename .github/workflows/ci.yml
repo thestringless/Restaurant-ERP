@@ -1,0 +1,81 @@
+name: Chick City ERP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: chick_city_erp
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_ci_password
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres -d chick_city_erp"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        command: redis-server --requirepass chick_city_redis_dev
+        ports:
+          - "6379:6379"
+        options: >-
+          --health-cmd "redis-cli -a chick_city_redis_dev ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_MIGRATION_URL: postgresql://postgres:postgres_ci_password@localhost:5432/chick_city_erp?schema=public
+      DATABASE_URL: postgresql://chick_city_app:chick_city_app_dev@localhost:5432/chick_city_erp?schema=public
+      REDIS_URL: redis://:chick_city_redis_dev@localhost:6379
+      JWT_ACCESS_SECRET: 8a9c4e12b7d0f3516e8a9c4e12b7d0f3516e8a9c4e12b7d0f3516e8a9c4e12b7
+      JWT_MFA_SECRET: 4f2e19c8a0b3765d4f2e19c8a0b3765d4f2e19c8a0b3765d4f2e19c8a0b3765d
+      MASTER_ENCRYPTION_KEY: 1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809
+      PII_BLIND_INDEX_KEY: 90f8e7d6c5b4a39281706f5e4d3c2b1a90f8e7d6c5b4a39281706f5e4d3c2b1a
+      WEB_ORIGIN: http://localhost:3000
+      COOKIE_SECURE: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Initialize non-superuser RLS role
+        run: |
+          PGPASSWORD=postgres_ci_password psql -h localhost -U postgres -d chick_city_erp -f infra/postgres/init.sql
+
+      - name: Generate Prisma client, migrate, apply RLS & seed
+        run: |
+          npm run db:generate
+          npm run db:migrate
+          npm run db:rls
+          npm run db:seed
+
+      - name: Typecheck & Lint
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Build all workspaces
+        run: npm run build
+
+      - name: Run unit, RLS & API security E2E tests
+        run: npm test
+
+      - name: Dependency vulnerability audit
+        run: npm audit --omit=dev --audit-level=critical

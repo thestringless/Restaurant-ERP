@@ -1,0 +1,1719 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  BRANCH_MANAGER
+  ACCOUNTANT
+  CASHIER
+  WAITER
+  KITCHEN_STAFF
+  STORE_KEEPER
+  MAINTENANCE_TECH
+  DELIVERY_RIDER
+}
+
+enum KitchenStation {
+  GRILL
+  TANDOOR
+  CHINESE
+  BEVERAGES
+  DESSERT
+  PACKING
+}
+
+enum TableStatus {
+  VACANT
+  RESERVED
+  OCCUPIED
+  KOT_SENT
+  FOOD_SERVED
+  BILL_PRINTED
+  CLEANING
+}
+
+enum OrderChannel {
+  DINE_IN
+  TAKEAWAY
+  PHONE_ORDER
+  HOME_DELIVERY
+  ZOMATO
+  SWIGGY
+}
+
+enum OrderStatus {
+  OPEN
+  IN_KITCHEN
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum KotStatus {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  VOIDED
+}
+
+enum PrintJobStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  PARTIALLY_REFUNDED
+  VOIDED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+  WALLET
+}
+
+enum CreditNoteType {
+  FULL_VOID
+  PARTIAL_REFUND
+}
+
+enum DailyClosingStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum IngredientUnit {
+  GRAM
+  ML
+  PIECE
+}
+
+enum StockMovementType {
+  OPENING
+  GRN_RECEIPT
+  SALE_DEDUCTION
+  KOT_VOID_REVERSAL
+  WASTAGE
+  STOCK_COUNT_ADJUSTMENT
+  MANUAL_ADJUSTMENT
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  MATCHED
+  CANCELLED
+}
+
+enum ThreeWayMatchStatus {
+  UNMATCHED
+  MATCHED
+  VARIANCE_FLAGGED
+}
+
+enum WastageReason {
+  EXPIRED
+  SPOILED
+  COOKING_ERROR
+  DROPPED_SPILL
+  QUALITY_REJECT
+  KITCHEN_VOID
+}
+
+enum ExpenseCategory {
+  RENT
+  CLEANING_HYGIENE
+  MARKETING
+  PACKAGING_SUPPLIES
+  TRANSPORT_LOGISTICS
+  KITCHEN_MISC
+  REPAIR_MAINTENANCE
+  LICENSES_COMPLIANCE
+  OTHER
+}
+
+enum ExpenseStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum UtilityType {
+  ELECTRICITY
+  LPG_GAS
+  PNG_GAS
+  WATER
+  INTERNET
+  GENERATOR_FUEL
+}
+
+enum UtilityBillStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+enum PayrollStatus {
+  DRAFT
+  FINALIZED
+  PAID
+}
+
+enum EquipmentCategory {
+  PRESSURE_FRYER
+  CHARCOAL_GRILL
+  CHILLER_FREEZER
+  EXHAUST_HOOD
+  HVAC_AC
+  POS_HARDWARE
+  GENERATOR
+  WATER_PURIFIER
+  OTHER
+}
+
+enum EquipmentStatus {
+  OPERATIONAL
+  DEGRADED
+  UNDER_MAINTENANCE
+  OUT_OF_SERVICE
+}
+
+enum EquipmentServiceType {
+  PREVENTIVE
+  AMC_CHECK
+  REPAIR
+}
+
+enum WorkOrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum WorkOrderStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  AWAITING_PARTS
+  COMPLETED
+  CANCELLED
+}
+
+enum AggregatorPlatform {
+  ZOMATO
+  SWIGGY
+}
+
+enum AggregatorOrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  READY_FOR_PICKUP
+  PICKED_UP
+  DELIVERED
+  REJECTED
+  CANCELLED
+}
+
+enum AggregatorSyncDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum AggregatorSyncStatus {
+  SUCCESS
+  SIMULATED
+  FAILED
+}
+
+model Organization {
+  id           String   @id @default(uuid())
+  name         String
+  slug         String   @unique
+  gstLegalName String?  @map("gst_legal_name")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  branches                Branch[]
+  users                   User[]
+  userBranchRoles         UserBranchRole[]
+  terminalDevices         TerminalDevice[]
+  refreshTokens           RefreshToken[]
+  encryptedSecrets        EncryptedSecret[]
+  auditLogs               AuditLog[]
+  menuCategories          MenuCategory[]
+  menuItems               MenuItem[]
+  menuItemVariants        MenuItemVariant[]
+  menuModifierGroups      MenuModifierGroup[]
+  menuModifierOptions     MenuModifierOption[]
+  menuItemModifierLinks   MenuItemModifierGroup[]
+  floorSections           FloorSection[]
+  floorTables             FloorTable[]
+  tableSessions           TableOccupancySession[]
+  orders                  Order[]
+  orderItems              OrderItem[]
+  kotTickets              KotTicket[]
+  printerConfigs          PrinterConfig[]
+  printJobs               PrintJob[]
+  invoiceSequences        InvoiceSequence[]
+  invoices                Invoice[]
+  payments                Payment[]
+  creditNotes             CreditNote[]
+  dailyClosings           DailyClosing[]
+  drawerExpenses          DrawerExpense[]
+  ingredients             Ingredient[]
+  recipeBomItems          RecipeBomItem[]
+  stockLedgerEntries      StockLedgerEntry[]
+  suppliers               Supplier[]
+  purchaseOrders          PurchaseOrder[]
+  purchaseOrderItems      PurchaseOrderItem[]
+  goodsReceiptNotes       GoodsReceiptNote[]
+  goodsReceiptItems       GoodsReceiptItem[]
+  wastageRecords          WastageRecord[]
+  operatingExpenses       OperatingExpense[]
+  utilityBills            UtilityBill[]
+  staffPayrollProfiles    StaffPayrollProfile[]
+  payrollRuns             PayrollRun[]
+  payrollEntries          PayrollEntry[]
+  equipmentAssets         EquipmentAsset[]
+  equipmentServiceLogs    EquipmentServiceLog[]
+  workOrders              WorkOrder[]
+  aggregatorConfigs       AggregatorConfig[]
+  aggregatorMenuMappings  AggregatorMenuMapping[]
+  aggregatorOrders        AggregatorOrder[]
+  aggregatorWebhookEvents AggregatorWebhookEvent[]
+  aggregatorSyncLogs      AggregatorSyncLog[]
+
+  @@map("organizations")
+}
+
+model Branch {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  code           String
+  name           String
+  city           String
+  state          String   @default("Kerala")
+  stateCode      String   @default("32") @map("state_code")
+  gstin          String?
+  fssaiLicense   String?  @map("fssai_license")
+  phone          String?
+  address        String?
+  isActive       Boolean  @default(true) @map("is_active")
+  settingsJson   Json     @default("{}") @map("settings_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userBranchRoles         UserBranchRole[]
+  terminalDevices         TerminalDevice[]
+  encryptedSecrets        EncryptedSecret[]
+  auditLogs               AuditLog[]
+  menuCategories          MenuCategory[]
+  menuItems               MenuItem[]
+  menuItemVariants        MenuItemVariant[]
+  menuModifierGroups      MenuModifierGroup[]
+  menuModifierOptions     MenuModifierOption[]
+  menuItemModifierLinks   MenuItemModifierGroup[]
+  floorSections           FloorSection[]
+  floorTables             FloorTable[]
+  tableSessions           TableOccupancySession[]
+  orders                  Order[]
+  orderItems              OrderItem[]
+  kotTickets              KotTicket[]
+  printerConfigs          PrinterConfig[]
+  printJobs               PrintJob[]
+  invoiceSequences        InvoiceSequence[]
+  invoices                Invoice[]
+  payments                Payment[]
+  creditNotes             CreditNote[]
+  dailyClosings           DailyClosing[]
+  drawerExpenses          DrawerExpense[]
+  ingredients             Ingredient[]
+  recipeBomItems          RecipeBomItem[]
+  stockLedgerEntries      StockLedgerEntry[]
+  suppliers               Supplier[]
+  purchaseOrders          PurchaseOrder[]
+  purchaseOrderItems      PurchaseOrderItem[]
+  goodsReceiptNotes       GoodsReceiptNote[]
+  goodsReceiptItems       GoodsReceiptItem[]
+  wastageRecords          WastageRecord[]
+  operatingExpenses       OperatingExpense[]
+  utilityBills            UtilityBill[]
+  staffPayrollProfiles    StaffPayrollProfile[]
+  payrollRuns             PayrollRun[]
+  payrollEntries          PayrollEntry[]
+  equipmentAssets         EquipmentAsset[]
+  equipmentServiceLogs    EquipmentServiceLog[]
+  workOrders              WorkOrder[]
+  aggregatorConfigs       AggregatorConfig[]
+  aggregatorMenuMappings  AggregatorMenuMapping[]
+  aggregatorOrders        AggregatorOrder[]
+  aggregatorWebhookEvents AggregatorWebhookEvent[]
+  aggregatorSyncLogs      AggregatorSyncLog[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("branches")
+}
+
+model User {
+  id                String    @id @default(uuid())
+  organizationId    String    @map("organization_id")
+  email             String
+  fullName          String    @map("full_name")
+  phoneEncrypted    Json      @map("phone_encrypted")
+  phoneBlindIndex   String    @map("phone_blind_index")
+  passwordHash      String    @map("password_hash")
+  pinHash           String?   @map("pin_hash")
+  mfaEnabled        Boolean   @default(false) @map("mfa_enabled")
+  mfaSecretEnvelope Json?     @map("mfa_secret_envelope")
+  isActive          Boolean   @default(true) @map("is_active")
+  failedLoginCount  Int       @default(0) @map("failed_login_count")
+  lockedUntil       DateTime? @map("locked_until")
+  lastLoginAt       DateTime? @map("last_login_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branchRoles            UserBranchRole[]
+  refreshTokens          RefreshToken[]
+  registeredTerminals    TerminalDevice[]        @relation("RegisteredTerminals")
+  auditLogs              AuditLog[]
+  createdOrders          Order[]                 @relation("OrderCreator")
+  sentKots               KotTicket[]             @relation("KotSender")
+  approvedVoidKots       KotTicket[]             @relation("KotVoidApprover")
+  tableSessions          TableOccupancySession[]
+  issuedInvoices         Invoice[]               @relation("InvoiceCreator")
+  receivedPayments       Payment[]               @relation("PaymentReceiver")
+  issuedCreditNotes      CreditNote[]            @relation("CreditNoteIssuer")
+  approvedCreditNotes    CreditNote[]            @relation("CreditNoteApprover")
+  submittedClosings      DailyClosing[]          @relation("ClosingSubmitter")
+  approvedClosings       DailyClosing[]          @relation("ClosingApprover")
+  recordedDrawerExpenses DrawerExpense[]         @relation("DrawerExpenseRecorder")
+  stockLedgerEntries     StockLedgerEntry[]      @relation("StockLedgerCreator")
+  createdPurchaseOrders  PurchaseOrder[]         @relation("PoCreator")
+  approvedPurchaseOrders PurchaseOrder[]         @relation("PoApprover")
+  receivedGrns           GoodsReceiptNote[]      @relation("GrnReceiver")
+  recordedWastages       WastageRecord[]         @relation("WastageRecorder")
+  approvedWastages       WastageRecord[]         @relation("WastageApprover")
+  createdExpenses        OperatingExpense[]      @relation("ExpenseCreator")
+  approvedExpenses       OperatingExpense[]      @relation("ExpenseApprover")
+  recordedUtilityBills   UtilityBill[]           @relation("UtilityBillRecorder")
+  payrollProfile         StaffPayrollProfile[]
+  createdPayrollRuns     PayrollRun[]            @relation("PayrollRunCreator")
+  finalizedPayrollRuns   PayrollRun[]            @relation("PayrollRunFinalizer")
+  payrollEntries         PayrollEntry[]
+  equipmentServicesDone  EquipmentServiceLog[]   @relation("EquipmentServiceRecorder")
+  createdWorkOrders      WorkOrder[]             @relation("WorkOrderCreator")
+  assignedWorkOrders     WorkOrder[]             @relation("WorkOrderAssignee")
+
+  @@unique([organizationId, email])
+  @@index([organizationId, phoneBlindIndex])
+  @@map("users")
+}
+
+model UserBranchRole {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  userId         String   @map("user_id")
+  branchId       String   @map("branch_id")
+  role           Role
+  isDefault      Boolean  @default(false) @map("is_default")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, branchId])
+  @@index([organizationId, branchId])
+  @@map("user_branch_roles")
+}
+
+model TerminalDevice {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  name           String
+  deviceCode     String    @unique @map("device_code")
+  tokenHash      String    @unique @map("token_hash")
+  isActive       Boolean   @default(true) @map("is_active")
+  lastSeenAt     DateTime? @map("last_seen_at")
+  registeredById String?   @map("registered_by_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  registeredBy User?        @relation("RegisteredTerminals", fields: [registeredById], references: [id], onDelete: SetNull)
+  auditLogs    AuditLog[]
+
+  @@index([organizationId, branchId])
+  @@map("terminal_devices")
+}
+
+model RefreshToken {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  userId         String    @map("user_id")
+  familyId       String    @map("family_id")
+  tokenHash      String    @unique @map("token_hash")
+  expiresAt      DateTime  @map("expires_at")
+  revokedAt      DateTime? @map("revoked_at")
+  replacedById   String?   @map("replaced_by_id")
+  userAgent      String?   @map("user_agent")
+  ipAddress      String?   @map("ip_address")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId, familyId])
+  @@map("refresh_tokens")
+}
+
+model EncryptedSecret {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  provider       String
+  keyName        String   @map("key_name")
+  envelopeJson   Json     @map("envelope_json")
+  keyVersion     Int      @default(1) @map("key_version")
+  rotatedAt      DateTime @default(now()) @map("rotated_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, branchId, provider, keyName])
+  @@index([organizationId, branchId])
+  @@map("encrypted_secrets")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  seq            BigInt   @unique @default(autoincrement())
+  organizationId String   @map("organization_id")
+  branchId       String?  @map("branch_id")
+  actorUserId    String?  @map("actor_user_id")
+  actorRole      Role?    @map("actor_role")
+  terminalId     String?  @map("terminal_id")
+  action         String
+  entityType     String   @map("entity_type")
+  entityId       String?  @map("entity_id")
+  metadataJson   Json     @default("{}") @map("metadata_json")
+  ipAddress      String?  @map("ip_address")
+  prevHash       String   @map("prev_hash")
+  entryHash      String   @map("entry_hash")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  actorUser    User?           @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  terminal     TerminalDevice? @relation(fields: [terminalId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, seq])
+  @@index([organizationId, branchId, createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// Phase 1: Menu, Kitchen Stations, Tables, Unified POS, KOT/KDS & Print Jobs
+// ============================================================================
+
+model MenuCategory {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  name           String
+  sortOrder      Int      @default(0) @map("sort_order")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  items        MenuItem[]
+
+  @@unique([branchId, name])
+  @@index([organizationId, branchId])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id              String         @id @default(uuid())
+  organizationId  String         @map("organization_id")
+  branchId        String         @map("branch_id")
+  categoryId      String         @map("category_id")
+  sku             String
+  name            String
+  description     String?
+  basePricePaise  Int            @map("base_price_paise")
+  gstRateBps      Int            @default(500) @map("gst_rate_bps")
+  hsnCode         String?        @map("hsn_code")
+  kitchenStation  KitchenStation @map("kitchen_station")
+  isVeg           Boolean        @default(false) @map("is_veg")
+  isAvailable     Boolean        @default(true) @map("is_available")
+  prepTimeMinutes Int            @default(15) @map("prep_time_minutes")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  organization       Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch             Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  category           MenuCategory            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  variants           MenuItemVariant[]
+  modifierGroups     MenuItemModifierGroup[]
+  orderItems         OrderItem[]
+  recipeBomItems     RecipeBomItem[]
+  aggregatorMappings AggregatorMenuMapping[]
+  aggregatorSyncLogs AggregatorSyncLog[]
+
+  @@unique([branchId, sku])
+  @@index([organizationId, branchId, categoryId])
+  @@map("menu_items")
+}
+
+model MenuItemVariant {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  menuItemId     String  @map("menu_item_id")
+  name           String
+  pricePaise     Int     @map("price_paise")
+  isAvailable    Boolean @default(true) @map("is_available")
+
+  organization       Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch             Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  menuItem           MenuItem                @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  recipeBomItems     RecipeBomItem[]
+  aggregatorMappings AggregatorMenuMapping[]
+
+  @@unique([menuItemId, name])
+  @@index([organizationId, branchId])
+  @@map("menu_item_variants")
+}
+
+model MenuModifierGroup {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  name           String
+  minSelect      Int    @default(0) @map("min_select")
+  maxSelect      Int    @default(5) @map("max_select")
+
+  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  options      MenuModifierOption[]
+  menuItems    MenuItemModifierGroup[]
+
+  @@unique([branchId, name])
+  @@index([organizationId, branchId])
+  @@map("menu_modifier_groups")
+}
+
+model MenuModifierOption {
+  id              String  @id @default(uuid())
+  organizationId  String  @map("organization_id")
+  branchId        String  @map("branch_id")
+  groupId         String  @map("group_id")
+  name            String
+  priceDeltaPaise Int     @default(0) @map("price_delta_paise")
+  isAvailable     Boolean @default(true) @map("is_available")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  group        MenuModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, name])
+  @@index([organizationId, branchId])
+  @@map("menu_modifier_options")
+}
+
+model MenuItemModifierGroup {
+  id             String @id @default(uuid())
+  organizationId String @map("organization_id")
+  branchId       String @map("branch_id")
+  menuItemId     String @map("menu_item_id")
+  groupId        String @map("group_id")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem          @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  group        MenuModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([menuItemId, groupId])
+  @@index([organizationId, branchId])
+  @@map("menu_item_modifier_groups")
+}
+
+model FloorSection {
+  id             String  @id @default(uuid())
+  organizationId String  @map("organization_id")
+  branchId       String  @map("branch_id")
+  name           String
+  sortOrder      Int     @default(0) @map("sort_order")
+  isActive       Boolean @default(true) @map("is_active")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  tables       FloorTable[]
+
+  @@unique([branchId, name])
+  @@index([organizationId, branchId])
+  @@map("floor_sections")
+}
+
+model FloorTable {
+  id                String      @id @default(uuid())
+  organizationId    String      @map("organization_id")
+  branchId          String      @map("branch_id")
+  sectionId         String      @map("section_id")
+  code              String
+  capacity          Int
+  status            TableStatus @default(VACANT)
+  posX              Int         @default(0) @map("pos_x")
+  posY              Int         @default(0) @map("pos_y")
+  currentPax        Int         @default(0) @map("current_pax")
+  activeOrderId     String?     @map("active_order_id")
+  mergedIntoTableId String?     @map("merged_into_table_id")
+  seatedAt          DateTime?   @map("seated_at")
+  isActive          Boolean     @default(true) @map("is_active")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  section           FloorSection            @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  orders            Order[]                 @relation("OrderTable")
+  occupancySessions TableOccupancySession[]
+
+  @@unique([branchId, code])
+  @@index([organizationId, branchId, status])
+  @@map("floor_tables")
+}
+
+model TableOccupancySession {
+  id             String    @id @default(uuid())
+  organizationId String    @map("organization_id")
+  branchId       String    @map("branch_id")
+  tableId        String    @map("table_id")
+  orderId        String?   @map("order_id")
+  pax            Int
+  seatedAt       DateTime  @default(now()) @map("seated_at")
+  kotSentAt      DateTime? @map("kot_sent_at")
+  foodServedAt   DateTime? @map("food_served_at")
+  billPrintedAt  DateTime? @map("bill_printed_at")
+  vacatedAt      DateTime? @map("vacated_at")
+  dwellMinutes   Int?      @map("dwell_minutes")
+  waiterUserId   String?   @map("waiter_user_id")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  table        FloorTable   @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  order        Order?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  waiterUser   User?        @relation(fields: [waiterUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, branchId, seatedAt])
+  @@index([tableId, vacatedAt])
+  @@map("table_occupancy_sessions")
+}
+
+model Order {
+  id                      String       @id @default(uuid())
+  organizationId          String       @map("organization_id")
+  branchId                String       @map("branch_id")
+  orderNumber             String       @map("order_number")
+  channel                 OrderChannel
+  status                  OrderStatus  @default(IN_KITCHEN)
+  tableId                 String?      @map("table_id")
+  pax                     Int?
+  customerName            String?      @map("customer_name")
+  customerPhoneEncrypted  Json?        @map("customer_phone_encrypted")
+  customerPhoneBlindIndex String?      @map("customer_phone_blind_index")
+  deliveryAddress         String?      @map("delivery_address")
+  notes                   String?
+  subtotalPaise           Int          @default(0) @map("subtotal_paise")
+  taxPaise                Int          @default(0) @map("tax_paise")
+  totalPaise              Int          @default(0) @map("total_paise")
+  createdByUserId         String       @map("created_by_user_id")
+  terminalId              String?      @map("terminal_id")
+  clientIdempotencyKey    String?      @map("client_idempotency_key")
+  syncedOfflineAt         DateTime?    @map("synced_offline_at")
+  createdAt               DateTime     @default(now()) @map("created_at")
+  updatedAt               DateTime     @updatedAt @map("updated_at")
+  completedAt             DateTime?    @map("completed_at")
+
+  organization      Organization            @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch                  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  table             FloorTable?             @relation("OrderTable", fields: [tableId], references: [id], onDelete: SetNull)
+  createdByUser     User                    @relation("OrderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  items             OrderItem[]
+  kotTickets        KotTicket[]
+  occupancySessions TableOccupancySession[]
+  printJobs         PrintJob[]
+  invoices          Invoice[]
+  aggregatorOrder   AggregatorOrder?
+
+  @@unique([branchId, orderNumber])
+  @@unique([branchId, clientIdempotencyKey])
+  @@index([organizationId, branchId, status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  String         @id @default(uuid())
+  organizationId      String         @map("organization_id")
+  branchId            String         @map("branch_id")
+  orderId             String         @map("order_id")
+  kotId               String?        @map("kot_id")
+  menuItemId          String         @map("menu_item_id")
+  itemName            String         @map("item_name")
+  variantId           String?        @map("variant_id")
+  variantName         String?        @map("variant_name")
+  kitchenStation      KitchenStation @map("kitchen_station")
+  quantity            Int
+  unitPricePaise      Int            @map("unit_price_paise")
+  modifiersTotalPaise Int            @default(0) @map("modifiers_total_paise")
+  lineSubtotalPaise   Int            @map("line_subtotal_paise")
+  gstRateBps          Int            @map("gst_rate_bps")
+  taxPaise            Int            @map("tax_paise")
+  modifiersJson       Json           @default("[]") @map("modifiers_json")
+  notes               String?
+  isVoided            Boolean        @default(false) @map("is_voided")
+  createdAt           DateTime       @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kot          KotTicket?   @relation(fields: [kotId], references: [id], onDelete: SetNull)
+  menuItem     MenuItem     @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, branchId, orderId])
+  @@index([kotId])
+  @@map("order_items")
+}
+
+model KotTicket {
+  id               String         @id @default(uuid())
+  organizationId   String         @map("organization_id")
+  branchId         String         @map("branch_id")
+  orderId          String         @map("order_id")
+  kotNumber        String         @map("kot_number")
+  station          KitchenStation
+  status           KotStatus      @default(NEW)
+  isAddon          Boolean        @default(false) @map("is_addon")
+  notes            String?
+  sentByUserId     String         @map("sent_by_user_id")
+  prepStartedAt    DateTime?      @map("prep_started_at")
+  readyAt          DateTime?      @map("ready_at")
+  servedAt         DateTime?      @map("served_at")
+  voidedAt         DateTime?      @map("voided_at")
+  voidReason       String?        @map("void_reason")
+  voidApprovedById String?        @map("void_approved_by_id")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  sentByUser     User         @relation("KotSender", fields: [sentByUserId], references: [id], onDelete: Restrict)
+  voidApprovedBy User?        @relation("KotVoidApprover", fields: [voidApprovedById], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  printJobs      PrintJob[]
+
+  @@unique([branchId, kotNumber])
+  @@index([organizationId, branchId, station, status])
+  @@map("kot_tickets")
+}
+
+model PrinterConfig {
+  id             String          @id @default(uuid())
+  organizationId String          @map("organization_id")
+  branchId       String          @map("branch_id")
+  name           String
+  station        KitchenStation?
+  isCashier      Boolean         @default(false) @map("is_cashier")
+  host           String          @default("127.0.0.1")
+  port           Int             @default(9100)
+  paperWidthMm   Int             @default(80) @map("paper_width_mm")
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  printJobs    PrintJob[]
+
+  @@unique([branchId, name])
+  @@index([organizationId, branchId])
+  @@map("printer_configs")
+}
+
+model PrintJob {
+  id              String          @id @default(uuid())
+  organizationId  String          @map("organization_id")
+  branchId        String          @map("branch_id")
+  printerConfigId String?         @map("printer_config_id")
+  kotId           String?         @map("kot_id")
+  orderId         String?         @map("order_id")
+  invoiceId       String?         @map("invoice_id")
+  documentType    String          @map("document_type")
+  station         KitchenStation?
+  status          PrintJobStatus  @default(QUEUED)
+  escPosBase64    String          @map("esc_pos_base64")
+  previewText     String          @map("preview_text")
+  attempts        Int             @default(0)
+  lastError       String?         @map("last_error")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  printerConfig PrinterConfig? @relation(fields: [printerConfigId], references: [id], onDelete: SetNull)
+  kot           KotTicket?     @relation(fields: [kotId], references: [id], onDelete: SetNull)
+  order         Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  invoice       Invoice?       @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, branchId, status, createdAt])
+  @@map("print_jobs")
+}
+
+model InvoiceSequence {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  financialYear  String   @map("financial_year")
+  lastNumber     Int      @default(0) @map("last_number")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, financialYear])
+  @@index([organizationId, branchId])
+  @@map("invoice_sequences")
+}
+
+model Invoice {
+  id                      String        @id @default(uuid())
+  organizationId          String        @map("organization_id")
+  branchId                String        @map("branch_id")
+  orderId                 String        @map("order_id")
+  invoiceNumber           String        @map("invoice_number")
+  financialYear           String        @map("financial_year")
+  status                  InvoiceStatus @default(ISSUED)
+  subtotalPaise           Int           @map("subtotal_paise")
+  discountPaise           Int           @default(0) @map("discount_paise")
+  discountReason          String?       @map("discount_reason")
+  taxablePaise            Int           @map("taxable_paise")
+  cgstPaise               Int           @default(0) @map("cgst_paise")
+  sgstPaise               Int           @default(0) @map("sgst_paise")
+  igstPaise               Int           @default(0) @map("igst_paise")
+  totalTaxPaise           Int           @map("total_tax_paise")
+  roundOffPaise           Int           @default(0) @map("round_off_paise")
+  grandTotalPaise         Int           @map("grand_total_paise")
+  payablePaise            Int           @map("payable_paise")
+  paidPaise               Int           @default(0) @map("paid_paise")
+  refundedPaise           Int           @default(0) @map("refunded_paise")
+  isInterState            Boolean       @default(false) @map("is_inter_state")
+  customerName            String?       @map("customer_name")
+  customerPhoneEncrypted  Json?         @map("customer_phone_encrypted")
+  customerPhoneBlindIndex String?       @map("customer_phone_blind_index")
+  customerGstin           String?       @map("customer_gstin")
+  gstSummaryJson          Json          @default("[]") @map("gst_summary_json")
+  lineItemsSnapshotJson   Json          @default("[]") @map("line_items_snapshot_json")
+  notes                   String?
+  issuedByUserId          String        @map("issued_by_user_id")
+  issuedAt                DateTime      @default(now()) @map("issued_at")
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  order           Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  issuedByUser    User             @relation("InvoiceCreator", fields: [issuedByUserId], references: [id], onDelete: Restrict)
+  payments        Payment[]
+  creditNotes     CreditNote[]
+  printJobs       PrintJob[]
+  aggregatorOrder AggregatorOrder?
+
+  @@unique([branchId, invoiceNumber])
+  @@index([organizationId, branchId, issuedAt])
+  @@index([orderId])
+  @@map("invoices")
+}
+
+model Payment {
+  id               String        @id @default(uuid())
+  organizationId   String        @map("organization_id")
+  branchId         String        @map("branch_id")
+  invoiceId        String        @map("invoice_id")
+  method           PaymentMethod
+  amountPaise      Int           @map("amount_paise")
+  referenceCode    String?       @map("reference_code")
+  notes            String?
+  receivedByUserId String        @map("received_by_user_id")
+  receivedAt       DateTime      @default(now()) @map("received_at")
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  invoice        Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  receivedByUser User         @relation("PaymentReceiver", fields: [receivedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, branchId, receivedAt])
+  @@index([invoiceId])
+  @@map("payments")
+}
+
+model CreditNote {
+  id                    String         @id @default(uuid())
+  organizationId        String         @map("organization_id")
+  branchId              String         @map("branch_id")
+  invoiceId             String         @map("invoice_id")
+  creditNoteNumber      String         @map("credit_note_number")
+  financialYear         String         @map("financial_year")
+  type                  CreditNoteType
+  refundMethod          PaymentMethod  @map("refund_method")
+  subtotalReversalPaise Int            @map("subtotal_reversal_paise")
+  cgstReversalPaise     Int            @default(0) @map("cgst_reversal_paise")
+  sgstReversalPaise     Int            @default(0) @map("sgst_reversal_paise")
+  igstReversalPaise     Int            @default(0) @map("igst_reversal_paise")
+  totalAmountPaise      Int            @map("total_amount_paise")
+  reason                String
+  issuedByUserId        String         @map("issued_by_user_id")
+  approvedByUserId      String?        @map("approved_by_user_id")
+  issuedAt              DateTime       @default(now()) @map("issued_at")
+  createdAt             DateTime       @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  invoice        Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  issuedByUser   User         @relation("CreditNoteIssuer", fields: [issuedByUserId], references: [id], onDelete: Restrict)
+  approvedByUser User?        @relation("CreditNoteApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([branchId, creditNoteNumber])
+  @@index([organizationId, branchId, issuedAt])
+  @@index([invoiceId])
+  @@map("credit_notes")
+}
+
+model DailyClosing {
+  id                  String             @id @default(uuid())
+  organizationId      String             @map("organization_id")
+  branchId            String             @map("branch_id")
+  businessDate        String             @map("business_date")
+  status              DailyClosingStatus @default(SUBMITTED)
+  openingFloatPaise   Int                @map("opening_float_paise")
+  cashSalesPaise      Int                @map("cash_sales_paise")
+  upiSalesPaise       Int                @map("upi_sales_paise")
+  cardSalesPaise      Int                @map("card_sales_paise")
+  otherSalesPaise     Int                @default(0) @map("other_sales_paise")
+  cashRefundsPaise    Int                @default(0) @map("cash_refunds_paise")
+  drawerExpensesPaise Int                @default(0) @map("drawer_expenses_paise")
+  expectedCashPaise   Int                @map("expected_cash_paise")
+  countedCashPaise    Int                @map("counted_cash_paise")
+  variancePaise       Int                @map("variance_paise")
+  denominationsJson   Json               @default("{}") @map("denominations_json")
+  coinsPaise          Int                @default(0) @map("coins_paise")
+  notes               String?
+  reviewNotes         String?            @map("review_notes")
+  submittedByUserId   String             @map("submitted_by_user_id")
+  submittedAt         DateTime           @default(now()) @map("submitted_at")
+  approvedByUserId    String?            @map("approved_by_user_id")
+  approvedAt          DateTime?          @map("approved_at")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  submittedByUser User         @relation("ClosingSubmitter", fields: [submittedByUserId], references: [id], onDelete: Restrict)
+  approvedByUser  User?        @relation("ClosingApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([branchId, businessDate])
+  @@index([organizationId, branchId, businessDate])
+  @@map("daily_closings")
+}
+
+model DrawerExpense {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  branchId         String   @map("branch_id")
+  businessDate     String   @map("business_date")
+  category         String
+  description      String
+  amountPaise      Int      @map("amount_paise")
+  paidFromDrawer   Boolean  @default(true) @map("paid_from_drawer")
+  receiptRef       String?  @map("receipt_ref")
+  recordedByUserId String   @map("recorded_by_user_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  recordedByUser User         @relation("DrawerExpenseRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, branchId, businessDate])
+  @@map("drawer_expenses")
+}
+
+// ============================================================================
+// Phase 3: Inventory, Recipe BOM, Procurement (PO / GRN / 3-Way Match), Wastage
+// ============================================================================
+
+model Ingredient {
+  id                  String         @id @default(uuid())
+  organizationId      String         @map("organization_id")
+  branchId            String         @map("branch_id")
+  sku                 String
+  name                String
+  category            String
+  unit                IngredientUnit
+  parLevelBase        Int            @default(0) @map("par_level_base")
+  currentStockBase    Int            @default(0) @map("current_stock_base")
+  avgCostPerPackPaise Int            @default(0) @map("avg_cost_per_pack_paise")
+  gstRateBps          Int            @default(500) @map("gst_rate_bps")
+  isActive            Boolean        @default(true) @map("is_active")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch             Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  recipeBomItems     RecipeBomItem[]
+  stockLedgerEntries StockLedgerEntry[]
+  purchaseOrderItems PurchaseOrderItem[]
+  goodsReceiptItems  GoodsReceiptItem[]
+  wastageRecords     WastageRecord[]
+
+  @@unique([branchId, sku])
+  @@index([organizationId, branchId, category])
+  @@map("ingredients")
+}
+
+model RecipeBomItem {
+  id             String   @id @default(uuid())
+  organizationId String   @map("organization_id")
+  branchId       String   @map("branch_id")
+  menuItemId     String   @map("menu_item_id")
+  variantId      String?  @map("variant_id")
+  ingredientId   String   @map("ingredient_id")
+  quantityBase   Int      @map("quantity_base")
+  yieldFactorPct Int      @default(100) @map("yield_factor_pct")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  variant      MenuItemVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient       @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([menuItemId, variantId, ingredientId])
+  @@index([organizationId, branchId, menuItemId])
+  @@map("recipe_bom_items")
+}
+
+model StockLedgerEntry {
+  id              String            @id @default(uuid())
+  organizationId  String            @map("organization_id")
+  branchId        String            @map("branch_id")
+  ingredientId    String            @map("ingredient_id")
+  movementType    StockMovementType @map("movement_type")
+  qtyDeltaBase    Int               @map("qty_delta_base")
+  balanceAfter    Int               @map("balance_after_base")
+  unitCostPaise   Int               @default(0) @map("unit_cost_paise")
+  totalCostPaise  Int               @default(0) @map("total_cost_paise")
+  referenceType   String?           @map("reference_type")
+  referenceId     String?           @map("reference_id")
+  notes           String?
+  createdByUserId String?           @map("created_by_user_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch        Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  ingredient    Ingredient   @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  createdByUser User?        @relation("StockLedgerCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, branchId, ingredientId, createdAt])
+  @@map("stock_ledger_entries")
+}
+
+model Supplier {
+  id               String   @id @default(uuid())
+  organizationId   String   @map("organization_id")
+  branchId         String   @map("branch_id")
+  code             String
+  name             String
+  contactName      String?  @map("contact_name")
+  phoneEncrypted   Json     @map("phone_encrypted")
+  phoneBlindIndex  String   @map("phone_blind_index")
+  email            String?
+  gstin            String?
+  stateCode        String   @default("32") @map("state_code")
+  paymentTermsDays Int      @default(15) @map("payment_terms_days")
+  address          String?
+  isActive         Boolean  @default(true) @map("is_active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  purchaseOrders    PurchaseOrder[]
+  goodsReceiptNotes GoodsReceiptNote[]
+
+  @@unique([branchId, code])
+  @@index([organizationId, branchId])
+  @@map("suppliers")
+}
+
+model PurchaseOrder {
+  id                   String              @id @default(uuid())
+  organizationId       String              @map("organization_id")
+  branchId             String              @map("branch_id")
+  supplierId           String              @map("supplier_id")
+  poNumber             String              @map("po_number")
+  financialYear        String              @map("financial_year")
+  status               PurchaseOrderStatus @default(PENDING_APPROVAL)
+  isInterState         Boolean             @default(false) @map("is_inter_state")
+  subtotalPaise        Int                 @map("subtotal_paise")
+  cgstPaise            Int                 @default(0) @map("cgst_paise")
+  sgstPaise            Int                 @default(0) @map("sgst_paise")
+  igstPaise            Int                 @default(0) @map("igst_paise")
+  totalPaise           Int                 @map("total_paise")
+  expectedDeliveryDate String?             @map("expected_delivery_date")
+  notes                String?
+  approvalNotes        String?             @map("approval_notes")
+  createdByUserId      String              @map("created_by_user_id")
+  approvedByUserId     String?             @map("approved_by_user_id")
+  approvedAt           DateTime?           @map("approved_at")
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
+
+  organization      Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  supplier          Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  createdByUser     User                @relation("PoCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  approvedByUser    User?               @relation("PoApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  items             PurchaseOrderItem[]
+  goodsReceiptNotes GoodsReceiptNote[]
+
+  @@unique([branchId, poNumber])
+  @@index([organizationId, branchId, status, createdAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id                   String   @id @default(uuid())
+  organizationId       String   @map("organization_id")
+  branchId             String   @map("branch_id")
+  purchaseOrderId      String   @map("purchase_order_id")
+  ingredientId         String   @map("ingredient_id")
+  orderedQtyBase       Int      @map("ordered_qty_base")
+  receivedQtyBase      Int      @default(0) @map("received_qty_base")
+  unitCostPerPackPaise Int      @map("unit_cost_per_pack_paise")
+  gstRateBps           Int      @default(500) @map("gst_rate_bps")
+  lineSubtotalPaise    Int      @map("line_subtotal_paise")
+  lineTaxPaise         Int      @map("line_tax_paise")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  purchaseOrder     PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  ingredient        Ingredient         @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  goodsReceiptItems GoodsReceiptItem[]
+
+  @@index([organizationId, branchId, purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceiptNote {
+  id                        String              @id @default(uuid())
+  organizationId            String              @map("organization_id")
+  branchId                  String              @map("branch_id")
+  purchaseOrderId           String              @map("purchase_order_id")
+  supplierId                String              @map("supplier_id")
+  grnNumber                 String              @map("grn_number")
+  financialYear             String              @map("financial_year")
+  supplierInvoiceNumber     String              @map("supplier_invoice_number")
+  supplierInvoiceDate       String              @map("supplier_invoice_date")
+  supplierInvoiceTotalPaise Int                 @map("supplier_invoice_total_paise")
+  computedGrnTotalPaise     Int                 @map("computed_grn_total_paise")
+  variancePaise             Int                 @default(0) @map("variance_paise")
+  matchStatus               ThreeWayMatchStatus @default(UNMATCHED) @map("match_status")
+  notes                     String?
+  receivedByUserId          String              @map("received_by_user_id")
+  receivedAt                DateTime            @default(now()) @map("received_at")
+  createdAt                 DateTime            @default(now()) @map("created_at")
+
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  purchaseOrder  PurchaseOrder      @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  supplier       Supplier           @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  receivedByUser User               @relation("GrnReceiver", fields: [receivedByUserId], references: [id], onDelete: Restrict)
+  items          GoodsReceiptItem[]
+
+  @@unique([branchId, grnNumber])
+  @@unique([branchId, supplierId, supplierInvoiceNumber])
+  @@index([organizationId, branchId, receivedAt])
+  @@map("goods_receipt_notes")
+}
+
+model GoodsReceiptItem {
+  id                   String   @id @default(uuid())
+  organizationId       String   @map("organization_id")
+  branchId             String   @map("branch_id")
+  grnId                String   @map("grn_id")
+  purchaseOrderItemId  String   @map("purchase_order_item_id")
+  ingredientId         String   @map("ingredient_id")
+  receivedQtyBase      Int      @map("received_qty_base")
+  unitCostPerPackPaise Int      @map("unit_cost_per_pack_paise")
+  lineTotalPaise       Int      @map("line_total_paise")
+  batchNumber          String?  @map("batch_number")
+  expiryDate           String?  @map("expiry_date")
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  organization      Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  grn               GoodsReceiptNote  @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  purchaseOrderItem PurchaseOrderItem @relation(fields: [purchaseOrderItemId], references: [id], onDelete: Restrict)
+  ingredient        Ingredient        @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, branchId, grnId])
+  @@map("goods_receipt_items")
+}
+
+model WastageRecord {
+  id               String        @id @default(uuid())
+  organizationId   String        @map("organization_id")
+  branchId         String        @map("branch_id")
+  ingredientId     String        @map("ingredient_id")
+  quantityBase     Int           @map("quantity_base")
+  unitCostPaise    Int           @map("unit_cost_paise")
+  totalCostPaise   Int           @map("total_cost_paise")
+  reason           WastageReason
+  notes            String
+  recordedByUserId String        @map("recorded_by_user_id")
+  approvedByUserId String?       @map("approved_by_user_id")
+  createdAt        DateTime      @default(now()) @map("created_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  ingredient     Ingredient   @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+  recordedByUser User         @relation("WastageRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+  approvedByUser User?        @relation("WastageApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, branchId, createdAt])
+  @@map("wastage_records")
+}
+
+// ============================================================================
+// Phase 4: Operating Expenses, Utilities, Payroll, Equipment & Work Orders
+// ============================================================================
+
+model OperatingExpense {
+  id               String          @id @default(uuid())
+  organizationId   String          @map("organization_id")
+  branchId         String          @map("branch_id")
+  expenseNumber    String          @map("expense_number")
+  financialYear    String          @map("financial_year")
+  category         ExpenseCategory
+  status           ExpenseStatus   @default(PENDING_APPROVAL)
+  vendorName       String          @map("vendor_name")
+  description      String
+  expenseDate      String          @map("expense_date")
+  amountPaise      Int             @map("amount_paise")
+  taxPaise         Int             @default(0) @map("tax_paise")
+  totalPaise       Int             @map("total_paise")
+  paymentMethod    PaymentMethod?  @map("payment_method")
+  receiptRef       String?         @map("receipt_ref")
+  reviewNotes      String?         @map("review_notes")
+  createdByUserId  String          @map("created_by_user_id")
+  approvedByUserId String?         @map("approved_by_user_id")
+  approvedAt       DateTime?       @map("approved_at")
+  paidAt           DateTime?       @map("paid_at")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  createdByUser  User         @relation("ExpenseCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  approvedByUser User?        @relation("ExpenseApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([branchId, expenseNumber])
+  @@index([organizationId, branchId, expenseDate])
+  @@map("operating_expenses")
+}
+
+model UtilityBill {
+  id               String            @id @default(uuid())
+  organizationId   String            @map("organization_id")
+  branchId         String            @map("branch_id")
+  utilityType      UtilityType       @map("utility_type")
+  providerName     String            @map("provider_name")
+  billReference    String            @map("bill_reference")
+  billingMonth     String            @map("billing_month")
+  dueDate          String            @map("due_date")
+  unitsConsumed    Int?              @map("units_consumed")
+  amountPaise      Int               @map("amount_paise")
+  trailingAvgPaise Int               @default(0) @map("trailing_avg_paise")
+  spikePct         Int               @default(0) @map("spike_pct")
+  isSpikeAlert     Boolean           @default(false) @map("is_spike_alert")
+  status           UtilityBillStatus @default(PENDING)
+  paymentMethod    PaymentMethod?    @map("payment_method")
+  paymentReference String?           @map("payment_reference")
+  paidAt           DateTime?         @map("paid_at")
+  notes            String?
+  recordedByUserId String            @map("recorded_by_user_id")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  recordedByUser User         @relation("UtilityBillRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([branchId, utilityType, billReference])
+  @@index([organizationId, branchId, billingMonth])
+  @@map("utility_bills")
+}
+
+model StaffPayrollProfile {
+  id                       String   @id @default(uuid())
+  organizationId           String   @map("organization_id")
+  branchId                 String   @map("branch_id")
+  userId                   String   @map("user_id")
+  baseSalaryPaise          Int      @map("base_salary_paise")
+  overtimeRatePerHourPaise Int      @default(0) @map("overtime_rate_per_hour_paise")
+  defaultShiftHours        Int      @default(9) @map("default_shift_hours")
+  isActive                 Boolean  @default(true) @map("is_active")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, userId])
+  @@index([organizationId, branchId])
+  @@map("staff_payroll_profiles")
+}
+
+model PayrollRun {
+  id                String        @id @default(uuid())
+  organizationId    String        @map("organization_id")
+  branchId          String        @map("branch_id")
+  payMonth          String        @map("pay_month")
+  status            PayrollStatus @default(DRAFT)
+  totalGrossPaise   Int           @default(0) @map("total_gross_paise")
+  totalNetPaise     Int           @default(0) @map("total_net_paise")
+  paymentReference  String?       @map("payment_reference")
+  notes             String?
+  createdByUserId   String        @map("created_by_user_id")
+  finalizedByUserId String?       @map("finalized_by_user_id")
+  finalizedAt       DateTime?     @map("finalized_at")
+  paidAt            DateTime?     @map("paid_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  createdByUser   User           @relation("PayrollRunCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  finalizedByUser User?          @relation("PayrollRunFinalizer", fields: [finalizedByUserId], references: [id], onDelete: SetNull)
+  entries         PayrollEntry[]
+
+  @@unique([branchId, payMonth])
+  @@index([organizationId, branchId, payMonth])
+  @@map("payroll_runs")
+}
+
+model PayrollEntry {
+  id                    String   @id @default(uuid())
+  organizationId        String   @map("organization_id")
+  branchId              String   @map("branch_id")
+  payrollRunId          String   @map("payroll_run_id")
+  userId                String   @map("user_id")
+  daysWorked            Int      @map("days_worked")
+  baseSalaryPaise       Int      @map("base_salary_paise")
+  overtimeHours         Int      @default(0) @map("overtime_hours")
+  overtimePayPaise      Int      @default(0) @map("overtime_pay_paise")
+  bonusPaise            Int      @default(0) @map("bonus_paise")
+  advancesDeductedPaise Int      @default(0) @map("advances_deducted_paise")
+  otherDeductionsPaise  Int      @default(0) @map("other_deductions_paise")
+  grossPayPaise         Int      @map("gross_pay_paise")
+  netPayablePaise       Int      @map("net_payable_paise")
+  notes                 String?
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  payrollRun   PayrollRun   @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([payrollRunId, userId])
+  @@index([organizationId, branchId, payrollRunId])
+  @@map("payroll_entries")
+}
+
+model EquipmentAsset {
+  id                  String            @id @default(uuid())
+  organizationId      String            @map("organization_id")
+  branchId            String            @map("branch_id")
+  assetCode           String            @map("asset_code")
+  name                String
+  category            EquipmentCategory
+  status              EquipmentStatus   @default(OPERATIONAL)
+  serialNumber        String?           @map("serial_number")
+  vendorName          String?           @map("vendor_name")
+  purchaseDate        String?           @map("purchase_date")
+  warrantyExpiryDate  String?           @map("warranty_expiry_date")
+  amcContractRef      String?           @map("amc_contract_ref")
+  serviceIntervalDays Int               @default(90) @map("service_interval_days")
+  lastServicedAt      String?           @map("last_serviced_at")
+  nextServiceDueAt    String?           @map("next_service_due_at")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch                @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  serviceLogs  EquipmentServiceLog[]
+  workOrders   WorkOrder[]
+
+  @@unique([branchId, assetCode])
+  @@index([organizationId, branchId, category])
+  @@map("equipment_assets")
+}
+
+model EquipmentServiceLog {
+  id                 String               @id @default(uuid())
+  organizationId     String               @map("organization_id")
+  branchId           String               @map("branch_id")
+  equipmentAssetId   String               @map("equipment_asset_id")
+  serviceType        EquipmentServiceType @map("service_type")
+  servicedDate       String               @map("serviced_date")
+  vendorOrTechnician String               @map("vendor_or_technician")
+  costPaise          Int                  @default(0) @map("cost_paise")
+  notes              String
+  nextServiceDueAt   String?              @map("next_service_due_at")
+  recordedByUserId   String               @map("recorded_by_user_id")
+  createdAt          DateTime             @default(now()) @map("created_at")
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  equipmentAsset EquipmentAsset @relation(fields: [equipmentAssetId], references: [id], onDelete: Cascade)
+  recordedByUser User           @relation("EquipmentServiceRecorder", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, branchId, equipmentAssetId])
+  @@map("equipment_service_logs")
+}
+
+model WorkOrder {
+  id                 String            @id @default(uuid())
+  organizationId     String            @map("organization_id")
+  branchId           String            @map("branch_id")
+  workOrderNumber    String            @map("work_order_number")
+  financialYear      String            @map("financial_year")
+  equipmentAssetId   String?           @map("equipment_asset_id")
+  title              String
+  description        String
+  priority           WorkOrderPriority
+  status             WorkOrderStatus   @default(OPEN)
+  assignedToUserId   String?           @map("assigned_to_user_id")
+  externalVendorName String?           @map("external_vendor_name")
+  slaDueAt           DateTime          @map("sla_due_at")
+  completedAt        DateTime?         @map("completed_at")
+  partsCostPaise     Int               @default(0) @map("parts_cost_paise")
+  laborCostPaise     Int               @default(0) @map("labor_cost_paise")
+  totalCostPaise     Int               @default(0) @map("total_cost_paise")
+  resolutionNotes    String?           @map("resolution_notes")
+  proofRef           String?           @map("proof_ref")
+  createdByUserId    String            @map("created_by_user_id")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch         Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  equipmentAsset EquipmentAsset? @relation(fields: [equipmentAssetId], references: [id], onDelete: SetNull)
+  createdByUser  User            @relation("WorkOrderCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  assignedToUser User?           @relation("WorkOrderAssignee", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+
+  @@unique([branchId, workOrderNumber])
+  @@index([organizationId, branchId, status, priority])
+  @@map("work_orders")
+}
+
+// ============================================================================
+// Phase 5: Zomato & Swiggy Live API & Webhook Integration
+// ============================================================================
+
+model AggregatorConfig {
+  id                     String             @id @default(uuid())
+  organizationId         String             @map("organization_id")
+  branchId               String             @map("branch_id")
+  platform               AggregatorPlatform
+  externalOutletId       String             @map("external_outlet_id")
+  isEnabled              Boolean            @default(false) @map("is_enabled")
+  autoAcceptOrders       Boolean            @default(false) @map("auto_accept_orders")
+  commissionRateBps      Int                @default(2200) @map("commission_rate_bps")
+  commissionGstRateBps   Int                @default(1800) @map("commission_gst_rate_bps")
+  tdsRateBps             Int                @default(10) @map("tds_rate_bps")
+  defaultPrepTimeMinutes Int                @default(20) @map("default_prep_time_minutes")
+  acceptSlaSeconds       Int                @default(240) @map("accept_sla_seconds")
+  apiBaseUrl             String?            @map("api_base_url")
+  apiKeyEnvelope         Json?              @map("api_key_envelope")
+  webhookSecretEnvelope  Json               @map("webhook_secret_envelope")
+  lastSyncedAt           DateTime?          @map("last_synced_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, platform])
+  @@unique([platform, externalOutletId])
+  @@index([organizationId, branchId])
+  @@map("aggregator_configs")
+}
+
+model AggregatorMenuMapping {
+  id                  String             @id @default(uuid())
+  organizationId      String             @map("organization_id")
+  branchId            String             @map("branch_id")
+  platform            AggregatorPlatform
+  menuItemId          String             @map("menu_item_id")
+  variantId           String?            @map("variant_id")
+  externalItemId      String             @map("external_item_id")
+  externalItemName    String             @map("external_item_name")
+  externalPricePaise  Int                @map("external_price_paise")
+  isStockSynced       Boolean            @default(true) @map("is_stock_synced")
+  lastSyncedAvailable Boolean            @default(true) @map("last_synced_available")
+  lastSyncedAt        DateTime?          @map("last_synced_at")
+  createdAt           DateTime           @default(now()) @map("created_at")
+  updatedAt           DateTime           @updatedAt @map("updated_at")
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem         @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  variant      MenuItemVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@unique([branchId, platform, externalItemId])
+  @@index([organizationId, branchId, menuItemId])
+  @@map("aggregator_menu_mappings")
+}
+
+model AggregatorOrder {
+  id                      String                @id @default(uuid())
+  organizationId          String                @map("organization_id")
+  branchId                String                @map("branch_id")
+  platform                AggregatorPlatform
+  externalOrderId         String                @map("external_order_id")
+  displayCode             String                @map("display_code")
+  status                  AggregatorOrderStatus @default(NEW)
+  orderId                 String?               @unique @map("order_id")
+  invoiceId               String?               @unique @map("invoice_id")
+  customerName            String?               @map("customer_name")
+  customerPhoneEncrypted  Json?                 @map("customer_phone_encrypted")
+  deliveryAddress         String?               @map("delivery_address")
+  riderName               String?               @map("rider_name")
+  riderPhoneEncrypted     Json?                 @map("rider_phone_encrypted")
+  grossAmountPaise        Int                   @map("gross_amount_paise")
+  restaurantDiscountPaise Int                   @default(0) @map("restaurant_discount_paise")
+  platformDiscountPaise   Int                   @default(0) @map("platform_discount_paise")
+  commissionPaise         Int                   @default(0) @map("commission_paise")
+  commissionGstPaise      Int                   @default(0) @map("commission_gst_paise")
+  tdsPaise                Int                   @default(0) @map("tds_paise")
+  netPayoutPaise          Int                   @default(0) @map("net_payout_paise")
+  prepTimeMinutes         Int                   @default(20) @map("prep_time_minutes")
+  acceptSlaDeadlineAt     DateTime              @map("accept_sla_deadline_at")
+  acceptedAt              DateTime?             @map("accepted_at")
+  readyAt                 DateTime?             @map("ready_at")
+  pickedUpAt              DateTime?             @map("picked_up_at")
+  deliveredAt             DateTime?             @map("delivered_at")
+  rejectedReason          String?               @map("rejected_reason")
+  cancelledReason         String?               @map("cancelled_reason")
+  syncError               String?               @map("sync_error")
+  notes                   String?
+  itemsJson               Json                  @map("items_json")
+  rawPayloadJson          Json                  @map("raw_payload_json")
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  order        Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  invoice      Invoice?            @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  syncLogs     AggregatorSyncLog[]
+
+  @@unique([branchId, platform, externalOrderId])
+  @@index([organizationId, branchId, platform, status, createdAt])
+  @@map("aggregator_orders")
+}
+
+model AggregatorWebhookEvent {
+  id                String             @id @default(uuid())
+  organizationId    String             @map("organization_id")
+  branchId          String             @map("branch_id")
+  platform          AggregatorPlatform
+  externalEventId   String             @map("external_event_id")
+  externalOrderId   String?            @map("external_order_id")
+  eventType         String             @map("event_type")
+  signatureValid    Boolean            @map("signature_valid")
+  processedStatus   String             @map("processed_status")
+  errorMessage      String?            @map("error_message")
+  payloadHashSha256 String             @map("payload_hash_sha256")
+  receivedAt        DateTime           @default(now()) @map("received_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, platform, externalEventId])
+  @@index([organizationId, branchId, receivedAt])
+  @@map("aggregator_webhook_events")
+}
+
+model AggregatorSyncLog {
+  id                  String                  @id @default(uuid())
+  organizationId      String                  @map("organization_id")
+  branchId            String                  @map("branch_id")
+  platform            AggregatorPlatform
+  direction           AggregatorSyncDirection
+  action              String
+  status              AggregatorSyncStatus
+  httpStatus          Int?                    @map("http_status")
+  aggregatorOrderId   String?                 @map("aggregator_order_id")
+  menuItemId          String?                 @map("menu_item_id")
+  requestSummaryJson  Json                    @map("request_summary_json")
+  responseSummaryJson Json?                   @map("response_summary_json")
+  errorMessage        String?                 @map("error_message")
+  createdAt           DateTime                @default(now()) @map("created_at")
+
+  organization    Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch          Branch           @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  aggregatorOrder AggregatorOrder? @relation(fields: [aggregatorOrderId], references: [id], onDelete: SetNull)
+  menuItem        MenuItem?        @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, branchId, platform, createdAt])
+  @@map("aggregator_sync_logs")
+}

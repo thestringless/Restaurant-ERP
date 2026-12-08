@@ -1,0 +1,33 @@
+{
+  "name": "chick-city-restaurant-erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chick City Restaurant OS — Multi-branch Restaurant ERP with security core, POS, KOT/KDS, GST billing, inventory, facility management, and Zomato/Swiggy integration.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:logs": "docker compose -f infra/docker-compose.yml logs -f",
+    "db:generate": "npm --workspace=@chick-city/database run generate",
+    "db:migrate": "npm --workspace=@chick-city/database run migrate:deploy",
+    "db:rls": "npm --workspace=@chick-city/database run rls:apply",
+    "db:seed": "npm --workspace=@chick-city/database run seed",
+    "dev": "npm --workspace=@chick-city/shared run build && npm --workspace=@chick-city/ui run build && node scripts/dev.mjs",
+    "build": "npm --workspace=@chick-city/shared run build && npm --workspace=@chick-city/database run build && npm --workspace=@chick-city/ui run build && npm --workspace=@chick-city/api run build && npm --workspace=@chick-city/web run build && npm --workspace=@chick-city/print-bridge run build",
+    "typecheck": "npm --workspace=@chick-city/shared run typecheck && npm --workspace=@chick-city/database run typecheck && npm --workspace=@chick-city/ui run typecheck && npm --workspace=@chick-city/api run typecheck && npm --workspace=@chick-city/web run typecheck && npm --workspace=@chick-city/print-bridge run typecheck",
+    "lint": "npm --workspace=@chick-city/shared run lint && npm --workspace=@chick-city/database run lint && npm --workspace=@chick-city/ui run lint && npm --workspace=@chick-city/api run lint && npm --workspace=@chick-city/web run lint && npm --workspace=@chick-city/print-bridge run lint",
+    "test": "npm --workspace=@chick-city/shared run test && npm --workspace=@chick-city/database run test && npm --workspace=@chick-city/api run test && npm --workspace=@chick-city/print-bridge run test"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.1"
+  }
+}
