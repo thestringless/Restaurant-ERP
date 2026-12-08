@@ -9,8 +9,27 @@ function hexKeyFromSeed(seed) {
   return createHash('sha256').update(seed).digest('hex');
 }
 
+// Accepts either a bare connection string or a pasted .env snippet (comments, KEY="..."
+// lines, pooled + direct variants) and returns the direct (non-pooler) connection string.
+function extractConnectionString(raw) {
+  const candidates = String(raw).match(/postgres(?:ql)?:\/\/[^\s"'`]+/g) ?? [];
+  return candidates.find((c) => !/-pooler\./.test(c)) ?? candidates[0] ?? null;
+}
+
 function normaliseNeonUrl(raw) {
-  const url = new URL(raw);
+  const extracted = extractConnectionString(raw);
+  let url;
+  try {
+    url = new URL(extracted ?? '');
+  } catch {
+    // Never echo the value: it contains the database password.
+    throw new Error(
+      'DATABASE_MIGRATION_URL is not a valid connection string. In Render, set it to the Neon ' +
+        'connection string only, e.g. postgresql://neondb_owner:<password>@<host>/neondb?sslmode=require',
+    );
+  }
+  // Migrations need a direct connection; Neon's pooled host is the direct host plus "-pooler".
+  url.hostname = url.hostname.replace('-pooler.', '.');
   // Prisma does not understand channel_binding; TLS is still enforced by sslmode.
   url.searchParams.delete('channel_binding');
   if (!url.searchParams.has('sslmode')) url.searchParams.set('sslmode', 'require');
