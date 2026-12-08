@@ -13,7 +13,8 @@ function resolveSocketOrigin(): string | null {
       if (host === 'localhost' || host === '127.0.0.1') {
         return 'http://localhost:4000';
       }
-      return null;
+      // Relative API URL in a deployed build: the web server proxies /socket.io to the API.
+      return window.location.origin;
     }
     return null;
   }
